@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HIT Maintenance Hub</title>
+    <link rel="stylesheet" href="style-udrzba.css?v=100">
+</head>
+<body>
+    <div id="login-screen">
+        <div class="login-box">
+            <h2>Přihlášení do HIT Maintenance Hub</h2>
+            <form id="form-login">
+                <div class="login-field"><label for="login-email">Email</label><input type="email" id="login-email" placeholder="vas@email.cz" required></div>
+                <div class="login-field"><label for="login-password">Heslo</label><input type="password" id="login-password" placeholder="Vaše heslo" required></div>
+                <button type="submit" class="btn-primary login-btn">Přihlásit se</button>
+            </form>
+            <p id="login-error"></p>
+        </div>
+    </div>
+
+    <div id="main-app" style="display: none;">
+        <header>
+            <div class="header-content">
+                <h1><span style="color: #0056a4;">HIT</span> Maintenance Hub</h1>
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <p>Přehled otevřených úkolů</p>
+                    <button id="btn-logout" class="btn-secondary" style="padding: 6px 12px; font-size: 13px;">Odhlásit se</button>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <div class="tabs">
+                <button class="tab-btn active" data-target="sekce-ukoly">Úkoly</button>
+                <button class="tab-btn" data-target="sekce-revize">Revize</button>
+                <button class="tab-btn" data-target="sekce-skoleni">Školení</button>
+                <button class="tab-btn" data-target="sekce-checklisty">Checklisty</button>
+                <button class="tab-btn" data-target="sekce-manualy">Manuály</button>
+                <button class="tab-btn" data-target="sekce-dashboard">Dashboard</button>
+            </div>
+
+            <div id="sekce-ukoly" class="tab-content active">
+                <div class="form-container">
+                    <h2>Zadat nový úkol</h2>
+                    <form id="form-ukol">
+                        <div class="form-group"><label for="input-popis">Popis úkolu</label><input type="text" id="input-popis" placeholder="Co je potřeba udělat?" required></div>
+                        <div class="form-group"><label for="select-stroj">Název stroje</label><select id="select-stroj" required><option value="">-- Vyberte stroj --</option></select></div>
+                        <div class="form-group"><label for="select-technik">Jméno technika</label><select id="select-technik" required><option value="">-- Vyberte technika --</option></select></div>
+                        <div class="form-group"><label for="select-typ">Typ činnosti</label><select id="select-typ"><option value="Oprava">Oprava</option><option value="Přestavba">Přestavba</option><option value="Prevence">Prevence</option><option value="Požadavek výroby">Požadavek výroby</option></select></div>
+                        <div class="form-group"><label for="input-priorita">Priorita (1-5)</label><input type="number" id="input-priorita" min="1" max="5" value="3" required></div>
+                        <div class="form-group"><label for="input-datum">Datum zadání</label><input type="date" id="input-datum" required></div>
+                        <div class="form-group"><label for="input-termin">Termín dokončení</label><input type="date" id="input-termin"></div>
+                        <button type="submit" class="btn-primary">Uložit úkol</button>
+                    </form>
+                </div>
+                <div class="list-header"><h2>Seznam úkolů</h2><div style="display: flex; gap: 10px;"><select id="filtr-stav" class="select-stav" style="width: auto;"><option value="vse">Všechny stavy</option><option value="Otevřeno">Otevřeno</option><option value="Probíhá">Probíhá</option><option value="Zavřeno">Zavřeno</option></select><select id="razeni" class="select-stav" style="width: auto;"><option value="priorita">Podle priority</option><option value="datum">Podle data</option></select><button id="btn-refresh" class="btn-secondary">Obnovit data</button></div></div>
+                <div id="loading" class="loading hidden">Načítám data...</div><div id="error-message" class="error hidden"></div><div id="ukoly-list" class="grid-container"></div>
+            </div>
+
+            <div id="sekce-revize" class="tab-content">
+                <div class="form-container"><h2>Zadat novou revizi</h2><form id="form-revize"><div class="form-group"><label for="revize-nazev">Název revize</label><input type="text" id="revize-nazev" placeholder="Např. Revize plynu" required></div><div class="form-group"><label for="revize-datum">Datum revize</label><input type="date" id="revize-datum" required></div><div class="form-group"><label for="revize-dalsi">Další revize</label><input type="date" id="revize-dalsi"></div><div class="form-group"><label for="revize-dodavatel">Dodavatel</label><input type="text" id="revize-dodavatel" placeholder="Kdo revizi provedl"></div><button type="submit" class="btn-primary">Uložit revizi</button></form></div>
+                <div class="list-header"><h2>Seznam revizí</h2></div><div id="revize-list" class="grid-container"></div>
+            </div>
+
+            <div id="sekce-skoleni" class="tab-content">
+                <div class="form-container"><h2>Zadat nové školení</h2><form id="form-skoleni"><div class="form-group"><label for="skoleni-nazev">Název školení</label><input type="text" id="skoleni-nazev" placeholder="Např. Školení VZV" required></div><div class="form-group"><label for="skoleni-datum">Datum školení</label><input type="date" id="skoleni-datum" required></div><div class="form-group"><label for="skoleni-dalsi">Další školení</label><input type="date" id="skoleni-dalsi"></div><div class="form-group"><label for="skoleni-skolitel">Školitel</label><input type="text" id="skoleni-skolitel" placeholder="Kdo školení provedl"></div><button type="submit" class="btn-primary">Uložit školení</button></form></div>
+                <div class="list-header"><h2>Seznam školení</h2></div><div id="skoleni-list" class="grid-container"></div>
+            </div>
+
+            <div id="sekce-checklisty" class="tab-content">
+                <div class="form-container">
+                    <h2>Přidat nový checklist</h2>
+                    <form id="form-checklist">
+                        <div style="display: flex; gap: 20px; align-items: flex-start; width: 100%;">
+                            <div class="form-group" style="flex: 1;">
+                                <label for="checklist-nazev">Název checklistu</label>
+                                <input type="text" id="checklist-nazev" placeholder="Např. Denní kontrola lisu" required style="width: 100%;">
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label for="checklist-stredisko">Středisko</label>
+                                <input type="text" id="checklist-stredisko" placeholder="Např. Hala A" style="width: 100%;">
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label for="checklist-cetnost">Četnost</label>
+                                <select id="checklist-cetnost" style="width: 100%;">
+                                    <option value="Denní">Denní</option>
+                                    <option value="Týdenní">Týdenní</option>
+                                    <option value="Měsíční">Měsíční</option>
+                                    <option value="Roční">Roční</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="flex: 1; position: relative;">
+                                <label>Položky checklistu</label>
+                                <button type="button" id="novy-chk-add-polozka" class="btn-secondary" style="width: 100%; height: 48px; font-size: 14px; font-weight: 600; color: var(--text-muted); background-color: #f1f5f9; border: 1px dashed var(--border); border-radius: 8px;">+ Přidat položku</button>
+                                <div id="novy-chk-polozky" style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px;"></div>
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label style="visibility: hidden;">Uložit</label>
+                                <button type="submit" class="btn-primary" style="height: 48px; width: 100%;">Uložit checklist</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="list-header"><h2>Seznam checklistů</h2></div>
+                <div id="checklisty-list" class="grid-container"></div>
+            </div>
+
+            <div id="sekce-manualy" class="tab-content">
+                <div class="form-container"><h2>Přidat nový manuál</h2><form id="form-manualy"><div class="form-group"><label for="manual-nazev">Název manuálu</label><input type="text" id="manual-nazev" placeholder="Např. Manuál SG71" required></div><div class="form-group"><label for="manual-typ">Typ</label><select id="manual-typ"><option value="Manuál">Manuál</option><option value="Návod">Návod</option><option value="Video">Video</option><option value="Obrázek">Obrázek</option></select></div><div class="form-group"><label for="manual-stroj">Stroj</label><input type="text" id="manual-stroj" placeholder="Např. SG71"></div><div class="form-group"><label for="manual-odkaz">Odkaz</label><input type="text" id="manual-odkaz" placeholder="https://..."></div><button type="submit" class="btn-primary">Uložit manuál</button></form></div>
+                <div class="list-header"><h2>Seznam manuálů</h2></div><div id="manualy-list" class="grid-container"></div>
+            </div>
+
+            <div id="sekce-dashboard" class="tab-content">
+                <h2>Přehled údržby</h2>
+                <div class="dashboard-grid">
+                    <div class="dashboard-card"><h3>Otevřené úkoly</h3><p id="dash-otevrene" class="dashboard-number">0</p></div>
+                    <div class="dashboard-card"><h3>Probíhající úkoly</h3><p id="dash-probihajici" class="dashboard-number">0</p></div>
+                    <div class="dashboard-card"><h3>Splněné úkoly</h3><p id="dash-splnene" class="dashboard-number">0</p></div>
+                    <div class="dashboard-card"><h3>Naplánované revize</h3><p id="dash-revize" class="dashboard-number">0</p></div>
+                    <div class="dashboard-card"><h3>Naplánovaná školení</h3><p id="dash-skoleni" class="dashboard-number">0</p></div>
+                    <div class="dashboard-card"><h3>Manuály</h3><p id="dash-manualy" class="dashboard-number">0</p></div>
+                    <div class="dashboard-card"><h3>Checklisty</h3><p id="dash-checklisty" class="dashboard-number">0</p></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="modal-edit" class="modal-overlay">
+        <div class="modal-content">
+            <h2 id="modal-title">Upravit</h2>
+            <form id="form-modal-edit">
+                <div id="modal-fields"></div>
+                <div class="modal-actions"><button type="button" id="modal-cancel" class="btn-secondary">Zrušit</button><button type="submit" class="btn-primary">Uložit změny</button></div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="app-udrzba.js?v=100"></script>
+</body>
+</html>
